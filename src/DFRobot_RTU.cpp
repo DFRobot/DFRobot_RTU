@@ -53,6 +53,9 @@ bool DFRobot_RTU::readCoilsRegister(uint8_t id, uint16_t reg){
     pData = header->payload;
     if (pData[1] & 0x01) val = true;
   }
+  if(header != NULL){
+    free(header);
+  }
   RTU_DBG(val, HEX);
   return val;
 }
@@ -72,6 +75,8 @@ bool DFRobot_RTU::readDiscreteInputsRegister(uint8_t id, uint16_t reg){
   if((ret == 0) && (header != NULL)){
     pData = header->payload;
     if (pData[1] & 0x01) val = true;
+  }
+  if(header != NULL){
     free(header);
   }
   RTU_DBG(val, HEX);
@@ -93,6 +98,8 @@ uint16_t DFRobot_RTU::readHoldingRegister(uint8_t id, uint16_t reg){
   if((ret == 0) && (header != NULL)){
     pData = header->payload;
     val = (pData[1] << 8) | pData[2];
+  }
+  if(header != NULL){
     free(header);
   }
   //RTU_DBG(val, HEX);
@@ -119,6 +126,8 @@ uint16_t DFRobot_RTU::readInputRegister(uint8_t id, uint16_t reg){
   if((ret == 0) && (header != NULL)){
     pData = header->payload;
     val = (pData[1] << 8) | pData[2];
+  }
+  if(header != NULL){
     free(header);
   }
   RTU_DBG(val, HEX);
@@ -136,8 +145,8 @@ uint8_t DFRobot_RTU::writeCoilsRegister(uint8_t id, uint16_t reg, bool flag){
   pRtuPacketHeader_t header = packed(id, eCMD_WRITE_COILS, temp, sizeof(temp));
   sendPackage(header);
   header = recvAndParsePackage(id, (uint8_t)eCMD_WRITE_COILS, reg, &ret);
-  if((ret == 0) && (header != NULL)){
-      free(header);
+  if(header != NULL){
+    free(header);
   }
   return ret;
 }
@@ -160,6 +169,8 @@ uint8_t DFRobot_RTU::writeHoldingRegister(uint8_t id, uint16_t reg, uint16_t val
   val = 0xFFFF;
   if((ret == 0) && (header != NULL)){
       val = (((uint8_t *)header->payload)[2] << 8) | ((uint8_t *)header->payload)[3];
+  }
+  if(header != NULL){
       free(header);
   }
   //RTU_DBG(val, HEX);
@@ -182,6 +193,8 @@ uint8_t DFRobot_RTU::readCoilsRegister(uint8_t id, uint16_t reg, uint16_t regNum
       size = (size > length) ? length : size;
       memcpy(data, (uint8_t *)&(header->payload[1]), size);
     } 
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
@@ -202,6 +215,8 @@ uint8_t DFRobot_RTU::readDiscreteInputsRegister(uint8_t id, uint16_t reg, uint16
       size = (size > length) ? length : size;
       memcpy(data, (uint8_t *)&(header->payload[1]), size);
     } 
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
@@ -219,6 +234,8 @@ uint8_t DFRobot_RTU::readHoldingRegister(uint8_t id, uint16_t reg, void *data, u
   header = recvAndParsePackage(id, (uint8_t)eCMD_READ_HOLDING, length*2, &ret);
   if((ret == 0) && (header != NULL)){
     if(data != NULL) memcpy(data, (uint8_t *)&(header->payload[1]), size);
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
@@ -237,6 +254,8 @@ uint8_t DFRobot_RTU::readInputRegister(uint8_t id, uint16_t reg, void *data, uin
   header = recvAndParsePackage(id, (uint8_t)eCMD_READ_INPUT, length*2, &ret);
   if((ret == 0) && (header != NULL)){
     if(data != NULL) memcpy(data, (uint8_t *)&(header->payload[1]), size);
+  }
+  if(header != NULL){
     free(header);
   }
   RTU_DBG(val, HEX);
@@ -259,6 +278,8 @@ uint8_t DFRobot_RTU::readHoldingRegister(uint8_t id, uint16_t reg, uint16_t *dat
         data[i] = ((((uint8_t *)header->payload)[1+2*i]) << 8) | (((uint8_t *)header->payload)[2+2*i]);
       }
     } 
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
@@ -280,6 +301,8 @@ uint8_t DFRobot_RTU::readInputRegister(uint8_t id, uint16_t reg, uint16_t *data,
         data[i] = ((((uint8_t *)header->payload)[1+2*i]) << 8) | (((uint8_t *)header->payload)[2+2*i]);
       }
     } 
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
@@ -310,6 +333,8 @@ uint8_t DFRobot_RTU::writeCoilsRegister(uint8_t id, uint16_t reg, uint16_t regNu
   size = 0;
   if((ret == 0) && (header != NULL)){
     size = (((uint8_t *)header->payload)[2] << 8) | ((uint8_t *)header->payload)[3];
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
@@ -338,6 +363,8 @@ uint8_t DFRobot_RTU::writeHoldingRegister(uint8_t id, uint16_t reg, void *data, 
   size = 0;
   if((ret == 0) && (header != NULL)){
     size = (((uint8_t *)header->payload)[2] << 8) | ((uint8_t *)header->payload)[3];
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
@@ -372,6 +399,8 @@ uint8_t DFRobot_RTU::writeHoldingRegister(uint8_t id, uint16_t reg, uint16_t *da
   size = 0;
   if((ret == 0) && (header != NULL)){
     size = (((uint8_t *)header->payload)[2] << 8) | ((uint8_t *)header->payload)[3];
+  }
+  if(header != NULL){
     free(header);
   }
   return ret;
